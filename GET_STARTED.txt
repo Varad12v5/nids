@@ -1,0 +1,183 @@
+================================================================================
+    NETWORK INTRUSION DETECTION SYSTEM (NIDS)
+    Get Started in 3 Simple Steps
+================================================================================
+
+STEP 1: INSTALL DEPENDENCIES
+----------------------------
+Run the automated setup script:
+
+    cd /home/varad/nids
+    ./setup.sh
+
+This will:
+  ✓ Check Python version
+  ✓ Verify Suricata installation
+  ✓ Create virtual environment
+  ✓ Install Python dependencies
+  ✓ Set up directories
+
+
+STEP 2: CONFIGURE
+-----------------
+Edit config.yaml and set your network interface:
+
+    nano config.yaml
+
+Find this line and change "eth0" to your network interface:
+    interface: "eth0"
+
+To see available interfaces:
+    ip link show
+
+
+STEP 3: START NIDS
+------------------
+Start the system:
+
+    sudo ./nids.py start
+
+Or start with web dashboard:
+
+    sudo ./nids.py start --dashboard
+
+
+================================================================================
+QUICK COMMANDS
+================================================================================
+
+Check Status:
+    sudo ./nids.py status
+
+Stop NIDS:
+    sudo ./nids.py stop
+
+Generate Test Traffic:
+    cd examples && ./generate_test_traffic.sh
+
+View API Examples:
+    python examples/api_examples.py
+
+
+================================================================================
+WHAT'S INCLUDED
+================================================================================
+
+Core Components:
+  ✓ Suricata IDS integration
+  ✓ Real-time traffic monitoring
+  ✓ Alert processing and storage
+  ✓ Web-based API dashboard
+  ✓ Statistics and reporting
+
+Documentation:
+  • README.md          - Complete documentation
+  • QUICKSTART.md      - Quick start guide
+  • INSTALL.md         - Detailed installation
+  • PROJECT_OVERVIEW.md - Architecture details
+
+Scripts:
+  • nids.py            - Main application
+  • setup.sh           - Automated setup
+  • test_nids.py       - Test suite
+
+Examples:
+  • api_examples.py           - Python API client
+  • generate_test_traffic.sh  - Traffic generator
+
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Problem: "Permission denied"
+Solution: Run with sudo
+    sudo ./nids.py start
+
+Problem: "Suricata not found"
+Solution: Install Suricata
+    sudo apt-get install suricata  # Ubuntu/Debian
+    sudo yum install suricata      # CentOS/RHEL
+
+Problem: "No alerts appearing"
+Solution: 
+    1. Check interface in config.yaml
+    2. Generate test traffic
+    3. Check Suricata logs: /var/log/suricata/suricata.log
+
+
+================================================================================
+WEB API ENDPOINTS (when dashboard is running)
+================================================================================
+
+System Status:
+    GET http://localhost:5000/api/status
+
+Get Alerts:
+    GET http://localhost:5000/api/alerts?limit=100
+
+Get Statistics:
+    GET http://localhost:5000/api/statistics
+
+Control Suricata:
+    POST http://localhost:5000/api/suricata/start
+    POST http://localhost:5000/api/suricata/stop
+
+
+================================================================================
+NEED MORE HELP?
+================================================================================
+
+Read the documentation:
+    • QUICKSTART.md for quick setup
+    • README.md for complete guide
+    • INSTALL.md for troubleshooting
+
+Check logs:
+    • nids.log (NIDS application log)
+    • /var/log/suricata/suricata.log (Suricata log)
+
+Run tests:
+    python test_nids.py
+
+
+================================================================================
+PROJECT STRUCTURE
+================================================================================
+
+/home/varad/nids/
+├── nids.py              Main application
+├── config.yaml          Configuration
+├── requirements.txt     Dependencies
+├── setup.sh            Setup script
+├── src/                Source code
+│   ├── suricata_manager.py
+│   ├── alert_processor.py
+│   ├── traffic_monitor.py
+│   └── dashboard.py
+├── examples/           Example scripts
+├── output/             Generated files
+└── Documentation files
+
+
+================================================================================
+SECURITY NOTES
+================================================================================
+
+⚠ This system requires root privileges for packet capture
+⚠ Only use on networks you have permission to monitor
+⚠ Secure the API dashboard with firewall rules
+⚠ Regularly update Suricata rules: sudo suricata-update
+
+
+================================================================================
+YOU'RE ALL SET!
+================================================================================
+
+Start monitoring your network:
+    sudo ./nids.py start
+
+Questions? Check the documentation in the project directory.
+
+Happy monitoring! 🛡️
+================================================================================

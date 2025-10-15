@@ -1,0 +1,82 @@
+# Network Intrusion Detection System Configuration
+
+suricata:
+  # Path to Suricata binary
+  binary_path: "/usr/bin/suricata"
+  
+  # Network interface to monitor
+  interface: "eth0"
+  
+  # Suricata configuration file
+  config_file: "/etc/suricata/suricata.yaml"
+  
+  # Path to Suricata rules
+  rules_path: "/etc/suricata/rules"
+  
+  # EVE JSON log file path
+  eve_log: "/var/log/suricata/eve.json"
+  
+  # Fast log file path
+  fast_log: "/var/log/suricata/fast.log"
+
+nids:
+  # Alert severity levels to monitor
+  severity_levels:
+    - 1  # High
+    - 2  # Medium
+    - 3  # Low
+  
+  # Alert categories to monitor
+  alert_categories:
+    - "Attempted Administrator Privilege Gain"
+    - "Attempted User Privilege Gain"
+    - "Inappropriate Content was Detected"
+    - "Potential Corporate Privacy Violation"
+    - "Attempted Information Leak"
+    - "Attempted Denial of Service"
+    - "Attempted Login Using a Suspicious Account"
+    - "Detection of a Network Scan"
+    - "Detection of a Denial of Service Attack"
+    - "Decode of an RPC Query"
+    - "Executable Code was Detected"
+    - "A Suspicious String was Detected"
+    - "A Suspicious Filename was Detected"
+    - "An Attempted Login Using a Suspicious Username was Detected"
+    - "A System Call was Detected"
+    - "A TCP Connection was Detected"
+    - "A Network Trojan was Detected"
+    - "A Client was Using an Unusual Port"
+    - "Detection of a Potentially Bad Traffic"
+    - "Misc Attack"
+    - "Misc activity"
+    - "Not Suspicious Traffic"
+    - "Unknown Traffic"
+    - "Web Application Attack"
+  
+  # Output directory for alerts and reports
+  output_dir: "./output"
+  
+  # Log file for NIDS operations
+  log_file: "./nids.log"
+  
+  # Enable real-time monitoring
+  realtime_monitoring: true
+  
+  # Alert notification settings
+  notifications:
+    enabled: true
+    email: false
+    console: true
+    file: true
+
+dashboard:
+  # Dashboard web interface settings
+  enabled: true
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+
+database:
+  # Alert storage (SQLite for simplicity)
+  type: "sqlite"
+  path: "./nids_alerts.db"

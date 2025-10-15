@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIDS Dashboard - Network Intrusion Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .status-running {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-stopped {
+            background: #ef4444;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-card.high {
+            border-left: 4px solid #ef4444;
+        }
+
+        .stat-card.medium {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .stat-card.low {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .stat-card.info {
+            border-left: 4px solid #8b5cf6;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .alert-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            background: #f9fafb;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-item.high {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .alert-item.medium {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .alert-item.low {
+            border-left-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .alert-signature {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .alert-time {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .alert-details {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .severity-high {
+            background: #ef4444;
+            color: white;
+        }
+
+        .severity-medium {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .severity-low {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .traffic-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f9fafb;
+            border-radius: 6px;
+        }
+
+        .traffic-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .traffic-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .protocol-bar {
+            margin-bottom: 15px;
+        }
+
+        .protocol-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .protocol-progress {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .protocol-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>🛡️ Network Intrusion Detection System</h1>
+                <p style="color: #666; margin-top: 5px;">Real-time Security Monitoring Dashboard</p>
+            </div>
+            <div>
+                <span id="systemStatus" class="status-badge status-stopped">Checking...</span>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card high">
+                <h3>High Severity</h3>
+                <div class="value" id="highSeverity">0</div>
+            </div>
+            <div class="stat-card medium">
+                <h3>Medium Severity</h3>
+                <div class="value" id="mediumSeverity">0</div>
+            </div>
+            <div class="stat-card low">
+                <h3>Low Severity</h3>
+                <div class="value" id="lowSeverity">0</div>
+            </div>
+            <div class="stat-card info">
+                <h3>Total Alerts (24h)</h3>
+                <div class="value" id="totalAlerts">0</div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Recent Alerts -->
+            <div class="card">
+                <h2>🚨 Recent Alerts</h2>
+                <div id="alertsList">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading alerts...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Traffic Summary -->
+            <div class="card">
+                <h2>📊 Traffic Summary</h2>
+                <div id="trafficSummary">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading traffic data...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Protocol Distribution -->
+        <div class="card">
+            <h2>🌐 Protocol Distribution (24h)</h2>
+            <div id="protocolChart">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Loading protocol data...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE = window.location.origin;
+        const REFRESH_INTERVAL = 5000; // 5 seconds
+
+        // Fetch and update system status
+        async function updateStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/api/status`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const isRunning = data.suricata.running;
+                    const statusBadge = document.getElementById('systemStatus');
+                    statusBadge.textContent = isRunning ? 'System Running' : 'System Stopped';
+                    statusBadge.className = `status-badge ${isRunning ? 'status-running' : 'status-stopped'}`;
+                }
+            } catch (error) {
+                console.error('Error fetching status:', error);
+            }
+        }
+
+        // Fetch and update statistics
+        async function updateStatistics() {
+            try {
+                const response = await fetch(`${API_BASE}/api/statistics/dashboard`);
+                const data = await response.json();
+                
+                if (data.success && data.stats_24h) {
+                    document.getElementById('highSeverity').textContent = data.stats_24h.high_severity || 0;
+                    document.getElementById('mediumSeverity').textContent = data.stats_24h.medium_severity || 0;
+                    document.getElementById('lowSeverity').textContent = data.stats_24h.low_severity || 0;
+                    document.getElementById('totalAlerts').textContent = data.stats_24h.total_alerts || 0;
+                    
+                    // Update protocol chart
+                    if (data.protocols) {
+                        updateProtocolChart(data.protocols);
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching statistics:', error);
+            }
+        }
+
+        // Fetch and update recent alerts
+        async function updateAlerts() {
+            try {
+                const response = await fetch(`${API_BASE}/api/alerts/recent?limit=10`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const alertsList = document.getElementById('alertsList');
+                    
+                    if (data.alerts.length === 0) {
+                        alertsList.innerHTML = '<div class="no-data">No alerts detected</div>';
+                        return;
+                    }
+                    
+                    alertsList.innerHTML = data.alerts.map(alert => {
+                        const severityClass = alert.alert_severity === 1 ? 'high' : 
+                                            alert.alert_severity === 2 ? 'medium' : 'low';
+                        const severityText = alert.alert_severity === 1 ? 'HIGH' : 
+                                           alert.alert_severity === 2 ? 'MEDIUM' : 'LOW';
+                        
+                        const time = new Date(alert.timestamp).toLocaleString();
+                        
+                        return `
+                            <div class="alert-item ${severityClass}">
+                                <div class="alert-header">
+                                    <span class="alert-signature">${alert.alert_signature}</span>
+                                    <span class="severity-badge severity-${severityClass}">${severityText}</span>
+                                </div>
+                                <div class="alert-details">
+                                    <div>${alert.src_ip}:${alert.src_port} → ${alert.dest_ip}:${alert.dest_port}</div>
+                                    <div style="margin-top: 5px;">
+                                        <span style="color: #999;">Protocol:</span> ${alert.protocol} | 
+                                        <span style="color: #999;">Time:</span> ${time}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Error fetching alerts:', error);
+                document.getElementById('alertsList').innerHTML = 
+                    '<div class="no-data">Error loading alerts</div>';
+            }
+        }
+
+        // Fetch and update traffic summary
+        async function updateTrafficSummary() {
+            try {
+                const response = await fetch(`${API_BASE}/api/traffic/summary`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const summary = document.getElementById('trafficSummary');
+                    summary.innerHTML = `
+                        <div class="traffic-item">
+                            <span class="traffic-label">Unique Source IPs</span>
+                            <span class="traffic-value">${data.unique_src_ips || 0}</span>
+                        </div>
+                        <div class="traffic-item">
+                            <span class="traffic-label">Unique Dest IPs</span>
+                            <span class="traffic-value">${data.unique_dest_ips || 0}</span>
+                        </div>
+                        <div class="traffic-item">
+                            <span class="traffic-label">Total Events</span>
+                            <span class="traffic-value">${data.total_events || 0}</span>
+                        </div>
+                        <h3 style="margin: 20px 0 10px 0; color: #666;">Top Protocols</h3>
+                        ${data.top_protocols.map(p => `
+                            <div class="traffic-item">
+                                <span class="traffic-label">${p.protocol}</span>
+                                <span class="traffic-value">${p.count}</span>
+                            </div>
+                        `).join('')}
+                    `;
+                }
+            } catch (error) {
+                console.error('Error fetching traffic summary:', error);
+            }
+        }
+
+        // Update protocol chart
+        function updateProtocolChart(protocols) {
+            const chartDiv = document.getElementById('protocolChart');
+            
+            if (protocols.length === 0) {
+                chartDiv.innerHTML = '<div class="no-data">No protocol data available</div>';
+                return;
+            }
+            
+            const maxCount = Math.max(...protocols.map(p => p.count));
+            
+            chartDiv.innerHTML = protocols.slice(0, 5).map(proto => {
+                const percentage = (proto.count / maxCount) * 100;
+                return `
+                    <div class="protocol-bar">
+                        <div class="protocol-label">
+                            <span><strong>${proto.protocol}</strong></span>
+                            <span>${proto.count} events</span>
+                        </div>
+                        <div class="protocol-progress">
+                            <div class="protocol-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initialize dashboard
+        function initDashboard() {
+            updateStatus();
+            updateStatistics();
+            updateAlerts();
+            updateTrafficSummary();
+            
+            // Set up auto-refresh
+            setInterval(() => {
+                updateStatus();
+                updateStatistics();
+                updateAlerts();
+                updateTrafficSummary();
+            }, REFRESH_INTERVAL);
+        }
+
+        // Start dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>
